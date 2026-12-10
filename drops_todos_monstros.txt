@@ -1,0 +1,471 @@
+﻿=== Rat (rat) | Level: 1 ===
+  - [Direto] key | Chance: petrat, chance | Chance: 5
+
+=== Batterfly (bat) | Level: 4 ===
+  - (Sem drops configurados)
+
+=== Crab (crab) | Level: 1 ===
+  - (Sem drops configurados)
+
+=== Wizard (wizard) | Level: 11 ===
+  - [Direto] key | Chance: wizardhatblack, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatblue, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatcrimson, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatdarkblue, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatgreen, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatpink, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatpurple, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatred, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatturquoise, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatwhite, chance | Chance: 10000
+  - [Direto] key | Chance: wizardhatyellow, chance | Chance: 10000
+
+=== Goblin (goblin) | Level: 7 ===
+  - [Direto] key | Chance: tinsword, chance | Chance: 10000
+  - [Direto] key | Chance: copperhelmet, chance | Chance: 10000
+  - [Direto] key | Chance: tinchestplate, chance | Chance: 10000
+
+=== Spooky Skeleton (skeleton) | Level: 14 ===
+  - [Direto] key | Chance: bronzespear, chance | Chance: 10000
+  - [Direto] key | Chance: bronzesword, chance | Chance: 10000
+  - [Direto] key | Chance: skeletonkingtalisman, chance | Chance: 100000, quest | Chance: codersglitch, status | Chance: started
+
+=== Ogre (ogre) | Level: 18 ===
+  - [Direto] key | Chance: ironspear, chance | Chance: 10000
+  - [Direto] key | Chance: ironsword, chance | Chance: 10000
+  - [Direto] key | Chance: ironscythe, chance | Chance: 10000
+
+=== Scary Skeleton (skeleton2) | Level: 30 ===
+  - [Direto] key | Chance: bronzespear, chance | Chance: 10000
+  - [Direto] key | Chance: bronzesword, chance | Chance: 10000
+  - [Direto] key | Chance: bronzescythe, chance | Chance: 10000
+
+=== Snek (snek) | Level: 16 ===
+  - (Sem drops configurados)
+
+=== Spectre (spectre) | Level: 32 ===
+  - [Direto] key | Chance: ironscythe, chance | Chance: 10000
+  - [Direto] key | Chance: sycophant, chance | Chance: 100
+
+=== Lava Slime (lavaslime) | Level: 32 ===
+  - (Sem drops configurados)
+
+=== Eye (eye) | Level: 33 ===
+  - [Direto] key | Chance: eyesword, chance | Chance: 1000
+
+=== Death Knight (deathknight) | Level: 40 ===
+  - (Sem drops configurados)
+
+=== Dark Mage (adherer) | Level: 38 ===
+  - [Direto] key | Chance: darkmagehood, chance | Chance: 600
+  - [Direto] key | Chance: darkmagehoodgold, chance | Chance: 20
+
+=== Dark Region Henchman (regionhenchman) | Level: 38 ===
+  - (Sem drops configurados)
+
+=== Angel (angel) | Level: 98 ===
+  - (Sem drops configurados)
+
+=== Worker Ant (ant) | Level: 46 ===
+  - (Sem drops configurados)
+
+=== Beetle (beetle) | Level: 45 ===
+  - (Sem drops configurados)
+
+=== Poker Card (card) | Level: 104 ===
+  - (Sem drops configurados)
+
+=== Another Card (card2) | Level: 102 ===
+  - (Sem drops configurados)
+
+=== Cow Warrior (cowwarrior) | Level: 54 ===
+  - (Sem drops configurados)
+
+=== Angry Rooster (rooster) | Level: 54 ===
+  - [Direto] key | Chance: pytharring, chance | Chance: 3000
+
+=== Pirate Skeleton (pirateskeleton) | Level: 54 ===
+  - [Direto] key | Chance: scimitar, chance | Chance: 2500
+
+=== Green Pirate Skeleton (greenpirateskeleton) | Level: 64 ===
+  - (Sem drops configurados)
+
+=== Red Pirate Skeleton (redpirateskeleton) | Level: 69 ===
+  - (Sem drops configurados)
+
+=== Blue Pirate Skeleton (blackpirateskeleton) | Level: 70 ===
+  - (Sem drops configurados)
+
+=== Pirate Captain (piratecaptain) | Level: 175 ===
+  - (Sem drops configurados)
+
+=== Dark Wizard (blackwizard) | Level: 32 ===
+  - (Sem drops configurados)
+
+=== Ice Wizard (icewizard) | Level: 92 ===
+  - [Direto] key | Chance: bluemoonstaff, chance | Chance: 5000
+
+=== Baby Spooder (babyspider) | Level: 34 ===
+  - (Sem drops configurados)
+
+=== Spooder (spider) | Level: 47 ===
+  - (Sem drops configurados)
+
+=== Poison Spooder (poisonspider) | Level: 49 ===
+  - (Sem drops configurados)
+
+=== Fire Spooder (firespider) | Level: 61 ===
+  - (Sem drops configurados)
+
+=== Blaze Spooder (blazespider) | Level: 77 ===
+  - (Sem drops configurados)
+
+=== Hell Spooder (hellspider) | Level: 56 ===
+  - (Sem drops configurados)
+
+=== Blue Preta (bluepreta) | Level: 85 ===
+  - (Sem drops configurados)
+
+=== Cactus (cactus) | Level: 16 ===
+  - (Sem drops configurados)
+
+=== Cat (cat) | Level: 35 ===
+  - (Sem drops configurados)
+
+=== Clam (clam) | Level: 66 ===
+  - (Sem drops configurados)
+
+=== Cobra (cobra) | Level: 91 ===
+  - (Sem drops configurados)
+
+=== Crystal Scorpion (crystalscorpion) | Level: 105 ===
+  - (Sem drops configurados)
+
+=== Cursed Hahoe Mask (cursedhahoemask) | Level: 115 ===
+  - (Sem drops configurados)
+
+=== Cursed Djangseung (curseddjangseung) | Level: 110 ===
+  - (Sem drops configurados)
+
+=== Dark Ogre (darkogre) | Level: 68 ===
+  - (Sem drops configurados)
+
+=== Dark Scorpion (darkscorpion) | Level: 101 ===
+  - (Sem drops configurados)
+
+=== Dark Skeleton (darkskeleton) | Level: 76 ===
+  - (Sem drops configurados)
+
+=== Desert Scorpion (desertscorpion) | Level: 24 ===
+  - (Sem drops configurados)
+
+=== Devil Blox (devilkazya) | Level: 135 ===
+  - (Sem drops configurados)
+
+=== Earth Worm (earthworm) | Level: 74 ===
+  - (Sem drops configurados)
+
+=== Cursed Knight (flaredanceknight) | Level: 65 ===
+  - (Sem drops configurados)
+
+=== Frog (frog) | Level: 56 ===
+  - [Direto] key | Chance: froghelm, chance | Chance: 5000
+
+=== Skeleton Knight (ghostrider) | Level: 19 ===
+  - (Sem drops configurados)
+
+=== Golden Golem (goldgolem) | Level: 75 ===
+  - (Sem drops configurados)
+
+=== Golem (golem) | Level: 38 ===
+  - [Direto] key | Chance: golemsmace, chance | Chance: 250
+
+=== Red Fesh (redfish) | Level: 46 ===
+  - (Sem drops configurados)
+
+=== Yellow Fesh (yellowfish) | Level: 44 ===
+  - (Sem drops configurados)
+
+=== Green Fesh (greenfish) | Level: 45 ===
+  - (Sem drops configurados)
+
+=== Hermit Crab (hermitcrab) | Level: 15 ===
+  - (Sem drops configurados)
+
+=== Hobgoblin (hobgoblin) | Level: 42 ===
+  - (Sem drops configurados)
+
+=== Hong Chul (hongcheol) | Level: 100 ===
+  - (Sem drops configurados)
+
+=== Ice Golem (icegolem) | Level: 46 ===
+  - (Sem drops configurados)
+
+=== Ice Knight (iceknight) | Level: 37 ===
+  - (Sem drops configurados)
+
+=== Ice Vulture (icevulture) | Level: 96 ===
+  - [Direto] key | Chance: feather, chance | Chance: 25000
+
+=== Infected Guard (infectedguard) | Level: 61 ===
+  - (Sem drops configurados)
+
+=== Iron Ogre (ironogre) | Level: 20 ===
+  - (Sem drops configurados)
+
+=== Living armor (livingarmor) | Level: 45 ===
+  - (Sem drops configurados)
+
+=== Praying Mantis (mantis) | Level: 56 ===
+  - (Sem drops configurados)
+
+=== Mermaid (mermaid) | Level: 40 ===
+  - (Sem drops configurados)
+
+=== Mimic (mimic) | Level: 25 ===
+  - (Sem drops configurados)
+
+=== Mini Ice Knight (miniiceknight1) | Level: 144 ===
+  - (Sem drops configurados)
+
+=== Mini Ice Knight (miniiceknight2) | Level: 144 ===
+  - (Sem drops configurados)
+
+=== Mini Ice Knight (miniiceknight3) | Level: 144 ===
+  - (Sem drops configurados)
+
+=== Mini Ice Knight (miniiceknight4) | Level: 144 ===
+  - (Sem drops configurados)
+
+=== Mini Ice Knight (miniiceknight5) | Level: 144 ===
+  - (Sem drops configurados)
+
+=== Mini Knight (miniknight1) | Level: 116 ===
+  - (Sem drops configurados)
+
+=== Mini Knight (miniknight2) | Level: 116 ===
+  - (Sem drops configurados)
+
+=== Mini Knight (miniknight3) | Level: 116 ===
+  - (Sem drops configurados)
+
+=== Mini Knight (miniknight4) | Level: 116 ===
+  - (Sem drops configurados)
+
+=== Mini Knight (miniknight5) | Level: 116 ===
+  - (Sem drops configurados)
+
+=== Mini Knight (miniknight6) | Level: 116 ===
+  - (Sem drops configurados)
+
+=== Mini Emperor (miniemperor) | Level: 316 ===
+  - (Sem drops configurados)
+
+=== Old Ogre (oldogre) | Level: 23 ===
+  - (Sem drops configurados)
+
+=== Orc (orc) | Level: 47 ===
+  - (Sem drops configurados)
+
+=== Infected Villager (infectedvillager) | Level: 73 ===
+  - (Sem drops configurados)
+
+=== Penguin (penguin) | Level: 41 ===
+  - (Sem drops configurados)
+
+=== Clown (pierrot) | Level: 12 ===
+  - (Sem drops configurados)
+
+=== Pink Elf (pinkelf) | Level: 123 ===
+  - (Sem drops configurados)
+
+=== Preta (preta) | Level: 36 ===
+  - (Sem drops configurados)
+
+=== Purple Preta (purplepreta) | Level: 31 ===
+  - (Sem drops configurados)
+
+=== Green Cockroach (greencockroach) | Level: 55 ===
+  - (Sem drops configurados)
+
+=== Red Cockroach (redcockroach) | Level: 44 ===
+  - (Sem drops configurados)
+
+=== Red Elf (redelf) | Level: 110 ===
+  - (Sem drops configurados)
+
+=== Guard (guardsword) | Level: 47 ===
+  - (Sem drops configurados)
+
+=== Guard (guardmace) | Level: 45 ===
+  - (Sem drops configurados)
+
+=== Bandit (redguard) | Level: 44 ===
+  - (Sem drops configurados)
+
+=== Red Mouse (redmouse) | Level: 24 ===
+  - (Sem drops configurados)
+
+=== Cricket (rhaphidophoridae) | Level: 93 ===
+  - (Sem drops configurados)
+
+=== Raindeer (rudolf) | Level: 129 ===
+  - (Sem drops configurados)
+
+=== Santa's Elf (santaelf) | Level: 136 ===
+  - (Sem drops configurados)
+
+=== Scorpion (scorpion) | Level: 80 ===
+  - (Sem drops configurados)
+
+=== Sky Elf (skyelf) | Level: 134 ===
+  - (Sem drops configurados)
+
+=== Slime (slime) | Level: 48 ===
+  - (Sem drops configurados)
+
+=== Corrupted Bat (smalldevil) | Level: 13 ===
+  - (Sem drops configurados)
+
+=== Snow Elf (snowelf) | Level: 99 ===
+  - (Sem drops configurados)
+
+=== Snowman (snowman) | Level: 43 ===
+  - (Sem drops configurados)
+
+=== Snowman (snowman2) | Level: 93 ===
+  - (Sem drops configurados)
+
+=== The Rabbit Man (rabbitman) | Level: 37 ===
+  - (Sem drops configurados)
+
+=== Snow Rabbit (snowrabbit) | Level: 29 ===
+  - (Sem drops configurados)
+
+=== Snow Wolf (snowwolf) | Level: 55 ===
+  - (Sem drops configurados)
+
+=== Frost Goblin (icegoblin) | Level: 28 ===
+  - (Sem drops configurados)
+
+=== Soldier Ant (soldierant) | Level: 60 ===
+  - (Sem drops configurados)
+
+=== Soy Bean Bug (soybeanbug) | Level: 103 ===
+  - (Sem drops configurados)
+
+=== Ghost (suicideghost) | Level: 62 ===
+  - (Sem drops configurados)
+
+=== Vulture (vulture) | Level: 16 ===
+  - [Direto] key | Chance: feather, chance | Chance: 25000
+
+=== Molar Bear (whitebear) | Level: 42 ===
+  - (Sem drops configurados)
+
+=== Mouse (whitemouse) | Level: 45 ===
+  - (Sem drops configurados)
+
+=== Tiger (whitetiger) | Level: 98 ===
+  - (Sem drops configurados)
+
+=== Wolf (wolf) | Level: 45 ===
+  - [Direto] key | Chance: wolfhelmet, chance | Chance: 5000
+
+=== Dark Wolf (darkwolf) | Level: 118 ===
+  - (Sem drops configurados)
+
+=== Mutated Bat (yellowbat) | Level: 60 ===
+  - (Sem drops configurados)
+
+=== Paladin (paladin) | Level: 16 ===
+  - (Sem drops configurados)
+
+=== Yellow Mouse (yellowmouse) | Level: 39 ===
+  - (Sem drops configurados)
+
+=== Yellow Preta (yellowpreta) | Level: 39 ===
+  - (Sem drops configurados)
+
+=== Zombie (zombie) | Level: 69 ===
+  - (Sem drops configurados)
+
+=== Brown Mouse (brownmouse) | Level: 22 ===
+  - (Sem drops configurados)
+
+=== Sea Cucumber (picklemob) | Level: 88 ===
+  - (Sem drops configurados)
+
+=== Ice Rat (icerat) | Level: 80 ===
+  - [Direto] key | Chance: rathatpet, chance | Chance: 3
+
+=== Frozen Bat (icebat) | Level: 86 ===
+  - (Sem drops configurados)
+
+=== Ice Crab (icecrab) | Level: 89 ===
+  - (Sem drops configurados)
+
+=== Skeleton King (skeletonking) | Level: 32 ===
+  - [Direto] key | Chance: goldshield, chance | Chance: 2000
+  - [Direto] key | Chance: royalrapier, chance | Chance: 2000
+
+=== Ogre Lord (ogrelord) | Level: 44 ===
+  - [Direto] key | Chance: firesword, chance | Chance: 1000
+
+=== Hellhound (hellhound) | Level: 344 ===
+  - [Direto] key | Chance: hellhoundfang, chance | Chance: 250
+  - [Direto] key | Chance: hellkeeperhelm, chance | Chance: 400
+  - [Direto] key | Chance: hellkeeperchestplate, chance | Chance: 400
+  - [Direto] key | Chance: hellkeeperlegs, chance | Chance: 400
+  - [Direto] key | Chance: hellkeeperboots, chance | Chance: 400
+
+=== Wind Guardian (windguardian) | Level: 195 ===
+  - (Sem drops configurados)
+
+=== Lightning Guardian (lightningguardian) | Level: 64 ===
+  - (Sem drops configurados)
+
+=== Tenebris (darkregion) | Level: 79 ===
+  - [Direto] key | Chance: bladeofdarkness, chance | Chance: 2000
+
+=== Tenebris (darkregionillusion) | Level: 79 ===
+  - (Sem drops configurados)
+
+=== Mini Sea Dragon (miniseadragon) | Level: 52 ===
+  - (Sem drops configurados)
+
+=== Forest Dragon (forestdragon) | Level: 258 ===
+  - [Direto] key | Chance: dragonscale, chance | Chance: 1500
+
+=== Lucendi (enel) | Level: 256 ===
+  - (Sem drops configurados)
+
+=== Sea Dragon (seadragon) | Level: 485 ===
+  - (Sem drops configurados)
+
+=== Mini Dragon (minidragon) | Level: 77 ===
+  - (Sem drops configurados)
+
+=== Queen Ant (queenant) | Level: 94 ===
+  - [Direto] key | Chance: helmofliberty, chance | Chance: 2000
+
+=== Fulgur (skydinosaur) | Level: 435 ===
+  - (Sem drops configurados)
+
+=== Great Squid (squid) | Level: 171 ===
+  - [Direto] key | Chance: twilightgreataxe, chance | Chance: 2500
+
+=== Queen of Snow (snowlady) | Level: 180 ===
+  - [Direto] key | Chance: swashbuckler, chance | Chance: 1000
+  - [Direto] key | Chance: bident, chance | Chance: 1500
+
+=== Frost Queen (frostqueen) | Level: 180 ===
+  - [Direto] key | Chance: timelessglaive, chance | Chance: 2000
+  - [Direto] key | Chance: moongreataxe, chance | Chance: 40
+
+=== Eliminator (eliminator) | Level: 65 ===
+  - [Direto] key | Chance: executionershammer, chance | Chance: 1000
+
+=== Santa (santa) | Level: 240 ===
+  - (Sem drops configurados)
+
