@@ -1,4 +1,5 @@
 import Item from '../../objects/item';
+import { createInventoryBatch } from './inventory-loading';
 
 import log from '@kaetram/common/util/log';
 import Utils from '@kaetram/common/util/utils';
@@ -162,9 +163,6 @@ export default class Handler {
             }),
             true
         );
-
-        // Despawn the pet from the world.
-        if (this.player.hasPet()) this.world.entities.removePet(this.player.pet!);
 
         // Clear the player's target.
         this.player.damageTable = {};
@@ -332,21 +330,6 @@ export default class Handler {
         this.player.storeOpen = '';
         this.player.plateauLevel = this.map.getPlateauLevel(x, y);
 
-        // Make the pet follow the player with every movement.
-        if (this.player.hasPet()) {
-            let distance = this.player.getDistance(this.player.pet!);
-
-            // Send a new follow packet if the pet is too far away.
-            if (distance > 2) this.player.pet?.follow(this.player);
-
-            // If the distance exceeds 10 tiles, we despawn and respawn the pet.
-            if (distance > 10) {
-                this.world.entities.removePet(this.player.pet!);
-                this.player.pet = this.world.entities.spawnPet(this.player, this.player.pet!.key);
-
-                this.player.pet?.follow(this.player);
-            }
-        }
     }
 
     /**
@@ -499,12 +482,7 @@ export default class Handler {
 
     private handleInventory(): void {
         // Send Batch packet to the client.
-        this.player.send(
-            new ContainerPacket(Opcodes.Container.Batch, {
-                type: Modules.ContainerType.Inventory,
-                data: this.player.inventory.serialize(true)
-            })
-        );
+        this.player.send(createInventoryBatch(this.player.inventory.serialize(true)));
     }
 
     /**
@@ -556,12 +534,7 @@ export default class Handler {
         if (drop && !this.player.isCheater() && !this.player.isHollowAdmin()) {
             let item = new Item(key, this.player.x, this.player.y, true, count, enchantments);
 
-            // Pets spawn an entity, and items spawn in the world.
-            if (item.isPetItem()) {
-                if (this.player.hasPet()) return this.player.notify('misc:ALREADY_HAVE_PET');
-
-                this.player.setPet(item.pet);
-            } else this.world.entities.addItem(item);
+            this.world.entities.addItem(item);
 
             log.drop(`Player ${this.player.username} dropped ${count} ${key}.`);
         }

@@ -3,7 +3,6 @@ import NPC from '../entity/npc/npc';
 import Item from '../entity/objects/item';
 import Chest from '../entity/objects/chest';
 import Mob from '../entity/character/mob/mob';
-import Pet from '../entity/character/pet/pet';
 import Player from '../entity/character/player/player';
 import Projectile from '../entity/objects/projectile';
 import Effect from '../entity/objects/effect';
@@ -19,7 +18,6 @@ import type Game from '../game';
 import type Entity from '../entity/entity';
 import type SpritesController from './sprites';
 import type Character from '../entity/character/character';
-import type { PetData } from '@kaetram/common/types/pet';
 import type { PlayerData } from '@kaetram/common/network/impl/player';
 import type { EntityData, EntityDisplayInfo } from '@kaetram/common/types/entity';
 import type { ResourceEntityData } from '@kaetram/common/types/resource';
@@ -116,13 +114,6 @@ export default class EntitiesController {
                 entity = this.createPlayer(info as PlayerData);
 
                 prefix = 'player';
-                break;
-            }
-
-            case Modules.EntityType.Pet: {
-                entity = this.createPet(info as PetData)!;
-
-                prefix = 'pets';
                 break;
             }
 
@@ -336,32 +327,6 @@ export default class EntitiesController {
     }
 
     /**
-     * Create a new pet object based on the info provided.
-     * @param info Contains the key, instance, and owner of the pet.
-     * @returns A pet object.
-     */
-
-    private createPet(info: PetData): Pet | undefined {
-        let pet = new Pet(info.instance, info.owner, this.game),
-            owner = this.get<Player>(info.owner);
-
-        pet.movementSpeed = info.movementSpeed;
-
-        // Add the pet as the owner's follower.
-        if (owner) {
-            owner.hasPet = true;
-
-            owner.addFollower(pet);
-            pet.setTarget(owner);
-
-            // Synchronizes the interfaces with the pet's addition.
-            if (owner.instance === this.game.player.instance) this.game.player.sync();
-        }
-
-        return pet;
-    }
-
-    /**
      * Creates a new effect object based on the info provided.
      * @param info Contains the key and instance of the effect.
      * @returns A new effect object.
@@ -484,20 +449,6 @@ export default class EntitiesController {
     public removeEntity(entity: Entity): void {
         // Prevent any syncing from happening when the player is removed.
         if (entity.isPlayer()) entity.ready = false;
-
-        // Special case handling for pets.
-        if (entity.isPet()) {
-            let owner = this.get<Player>(entity.owner) as Player;
-
-            // Remove the pet from the owner's list of followers.
-            if (owner) {
-                owner.hasPet = false;
-                owner.removeFollower(entity);
-
-                // Synchronizes the player's menu interfaces to represent the pet's removal.
-                if (owner.instance === this.game.player.instance) this.game.player.sync();
-            }
-        }
 
         this.unregisterPosition(entity);
 

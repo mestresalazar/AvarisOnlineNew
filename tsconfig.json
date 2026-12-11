@@ -9,10 +9,10 @@
 
         "module": "esnext",
         "rootDir": "./",
-        "moduleResolution": "node",
-        "baseUrl": "./packages",
-        "paths": { "@kaetram/*": ["*"] },
-        "types": ["@types/node", "@kaetram/common"],
+        "moduleResolution": "bundler",
+        "paths": { "@kaetram/*": ["./packages/*"] },
+        "typeRoots": ["./node_modules/@types", "./packages/common"],
+        "types": ["node", "types"],
         "allowImportingTsExtensions": true,
         // "resolvePackageJsonExports": true,
         // "resolvePackageJsonImports": true,
@@ -31,7 +31,7 @@
         "isolatedModules": true,
         "verbatimModuleSyntax": true,
         "allowSyntheticDefaultImports": true,
-        "esModuleInterop": false,
+        "esModuleInterop": true,
         "preserveSymlinks": true,
         "forceConsistentCasingInFileNames": true,
 

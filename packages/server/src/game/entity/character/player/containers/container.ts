@@ -1,6 +1,7 @@
 import Slot from './slot';
 
 import Item from '../../../objects/item';
+import { chainLoadCallback, preserveUnresolvedItem } from '../inventory-loading';
 
 import log from '@kaetram/common/util/log';
 
@@ -53,7 +54,24 @@ export default abstract class Container {
 
             if (item.count < 1) item.count = 1;
 
-            this.slots[item.index].update(this.getItem(item), this.stackSize);
+            let slot = this.slots[item.index];
+
+            if (!slot) {
+                log.warning(
+                    `[Container] Ignoring item with invalid slot index ${item.index} (${this.type}).`
+                );
+                continue;
+            }
+
+            let loadedItem = this.getItem(item);
+
+            if (!loadedItem.exists) {
+                log.info(`[Container] Preserving unresolved item ${item.key} in slot ${item.index}.`);
+                preserveUnresolvedItem(slot, item);
+                continue;
+            }
+
+            slot.update(loadedItem, this.stackSize);
         }
 
         this.loadCallback?.();
@@ -453,7 +471,7 @@ export default abstract class Container {
      */
 
     public onLoaded(callback: () => void): void {
-        this.loadCallback = callback;
+        this.loadCallback = chainLoadCallback(this.loadCallback, callback);
     }
 
     /**

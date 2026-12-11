@@ -16,6 +16,7 @@
         "./config": "./config.ts",
         "./i18n": "./i18n/index.ts",
         "./i18n/*": "./i18n/*",
+        "./network": "./network/index.ts",
         "./*": "./*"
     }
 }

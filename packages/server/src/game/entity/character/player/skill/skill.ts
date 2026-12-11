@@ -40,6 +40,11 @@ export default abstract class Skill {
      */
 
     public getPercentage(): number {
+        if (this.level >= Modules.Constants.MAX_LEVEL) {
+            this.nextExperience = this.experience;
+            return 1;
+        }
+
         let prevExperience = Formulas.prevExp(this.experience),
             nextExperience = Formulas.nextExp(this.experience),
             percentage = (this.experience - prevExperience) / (nextExperience - prevExperience);
@@ -47,7 +52,7 @@ export default abstract class Skill {
         // Update the next experience for the skill.
         this.nextExperience = nextExperience;
 
-        return percentage < 0 ? 0 : percentage;
+        return Math.max(0, Math.min(1, percentage));
     }
 
     /**
@@ -60,16 +65,16 @@ export default abstract class Skill {
      */
 
     public addExperience(experience: number, withInfo = true): void {
-        experience = experience * 0.01;
+        let previousLevel = this.level,
+            previousExperience = this.experience;
 
-        let previousLevel = this.level;
-
-        this.setExperience(this.experience + experience);
+        this.setExperience(previousExperience + experience * 0.01);
+        experience = this.normalizeExperience(this.experience - previousExperience);
 
         this.experienceCallback?.(
             this.type,
             this.name,
-            withInfo,
+            withInfo && experience > 0,
             experience,
             this.level,
             this.level !== previousLevel
@@ -82,8 +87,17 @@ export default abstract class Skill {
      */
 
     public setExperience(experience: number): void {
-        this.level = Formulas.expToLevel(experience);
-        this.experience = experience;
+        this.experience = this.normalizeExperience(experience);
+        this.level = Formulas.expToLevel(this.experience);
+    }
+
+    private normalizeExperience(experience: number): number {
+        if (!Number.isFinite(experience)) throw new RangeError('Skill experience must be finite.');
+
+        let maxExperience = Formulas.experienceForLevel(Modules.Constants.MAX_LEVEL),
+            clampedExperience = Math.max(0, Math.min(maxExperience, experience));
+
+        return Math.round((clampedExperience + Number.EPSILON) * 100) / 100;
     }
 
     /**

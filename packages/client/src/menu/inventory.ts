@@ -128,11 +128,7 @@ export default class Inventory extends Menu {
      */
 
     public override batch(slots: SlotData[]): void {
-        for (let slot of slots) {
-            if (!slot.key) continue;
-
-            this.setSlot(slot);
-        }
+        for (let slot of slots) this.setSlot(slot);
 
         this.updateGoldCount();
 
@@ -278,9 +274,15 @@ export default class Inventory extends Menu {
         slotElement.equippable = slot.equippable!;
 
         // Add the item stats and name
-        slotElement.name = slot.name!;
+        let name = slot.name || slot.key;
+
+        slotElement.name = name;
         slotElement.count = slot.count!;
-        slotElement.description = this.formatDescription(slot.name!, slot.count, slot.description!);
+        slotElement.description = this.formatDescription(
+            name,
+            slot.count,
+            slot.description || ''
+        );
         slotElement.attackStats = slot.attackStats!;
         slotElement.defenseStats = slot.defenseStats!;
         slotElement.bonuses = slot.bonuses!;

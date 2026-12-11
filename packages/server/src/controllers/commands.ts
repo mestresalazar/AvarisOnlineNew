@@ -99,9 +99,6 @@ export default class Commands {
                         '/buy tag <nomeDaTag> (200 Cash) - Equipar tag customizada no chat'
                     );
                     this.player.notify(
-                        '/buy xpboost <horas> (150 Cash/hora) - Ativar bÃ´nus de 2x XP'
-                    );
-                    this.player.notify(
                         '/buy priority (1000 Cash) - Fila de entrada prioritÃ¡ria permanente'
                     );
                     return;
@@ -215,37 +212,6 @@ export default class Commands {
                         this.player.sync();
 
                         this.player.notify(`Sua tag foi alterada para [${cleanTag}]!`, 'gold');
-                        break;
-                    }
-
-                    case 'xpboost': {
-                        let hours = parseInt(blocks.shift()!) || 1;
-                        if (hours < 1) hours = 1;
-                        if (hours > 24) hours = 24;
-
-                        let cost = hours * 150;
-                        if (this.player.cash < cost)
-                            return this.player.notify(
-                                `Cash insuficiente. Custo: ${cost} Cash para ${hours}h.`,
-                                'crimson'
-                            );
-
-                        this.player.cash -= cost;
-                        let now = Date.now();
-                        if (this.player.xpBoostUntil < now)
-                            this.player.xpBoostUntil = now + hours * 3600 * 1000;
-                        else this.player.xpBoostUntil += hours * 3600 * 1000;
-
-                        this.player.save();
-                        this.player.sync();
-
-                        let remainingHours = Math.ceil(
-                            (this.player.xpBoostUntil - now) / (3600 * 1000)
-                        );
-                        this.player.notify(
-                            `BÃ´nus de 2x XP ativado! Tempo total restante: ${remainingHours} hora(s).`,
-                            'gold'
-                        );
                         break;
                     }
 
@@ -963,7 +929,7 @@ export default class Commands {
                 x = parseInt(blocks.shift()!);
                 username = blocks.join(' ');
 
-                if (!username || !key || !x)
+                if (!username || !key || !Number.isInteger(x) || x < 1)
                     return this.player.notify(
                         'Malformed command, expected /setlevel [skill] [level] [username]'
                     );
@@ -972,16 +938,23 @@ export default class Commands {
 
                 if (!player) return this.player.notify(`Player ${username} is not online.`);
 
+                if (x > Modules.Constants.MAX_LEVEL) {
+                    this.player.notify(
+                        `Maximum skill level is ${Modules.Constants.MAX_LEVEL}; using that limit.`,
+                        'gold'
+                    );
+                    x = Modules.Constants.MAX_LEVEL;
+                }
+
                 key = key.charAt(0).toUpperCase() + key.slice(1);
 
                 let skill = player.skills.get(Modules.Skills[key as keyof typeof Modules.Skills]);
 
                 if (!skill) return this.player.notify('Invalid skill.');
 
-                if (x < skill.level) {
-                    skill.setExperience(0);
-                    skill.addExperience(0);
-                } else skill.addExperience(Formulas.levelsToExperience(skill.level, x));
+                skill.setExperience(Formulas.experienceForLevel(x));
+                skill.addExperience(0, false);
+                player.skills.sync();
 
                 return;
             }
@@ -996,10 +969,13 @@ export default class Commands {
             }
 
             case 'max': {
+                let maxExperience = Formulas.experienceForLevel(Modules.Constants.MAX_LEVEL);
+
                 this.player.skills.forEachSkill((skill: Skill) => {
-                    skill.setExperience(0);
-                    skill.addExperience(696_420_969);
+                    skill.setExperience(maxExperience);
+                    skill.addExperience(0, false);
                 });
+                this.player.skills.sync();
                 break;
             }
 
@@ -1435,16 +1411,6 @@ export default class Commands {
 
                 player.setRank(rank);
                 player.sync();
-
-                break;
-            }
-
-            case 'setpet': {
-                let key = blocks.shift()!;
-
-                if (!key) return this.player.notify(`Malformed command, expected /setpet key`);
-
-                this.player.setPet(key);
 
                 break;
             }

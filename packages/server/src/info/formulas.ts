@@ -332,7 +332,7 @@ export default {
     prevExp(experience: number): number {
         if (experience < 0) return 0;
 
-        for (let i = Modules.Constants.MAX_LEVEL; i > 0; i--)
+        for (let i = Math.min(Modules.Constants.MAX_LEVEL - 1, this.LevelExp.length - 1); i > 0; i--)
             if (experience >= this.LevelExp[i]) return this.LevelExp[i];
 
         return 0;
@@ -347,13 +347,29 @@ export default {
     },
 
     /**
+     * Gets the minimum experience required to reach a skill level.
+     * LevelExp is indexed by the level that is reached after crossing each threshold.
+     */
+
+    experienceForLevel(level: number): number {
+        if (!Number.isInteger(level) || level < 1 || level > Modules.Constants.MAX_LEVEL)
+            throw new RangeError(`Skill level must be between 1 and ${Modules.Constants.MAX_LEVEL}.`);
+
+        let experience = this.LevelExp[level - 1];
+
+        if (experience === undefined) throw new Error('Experience levels have not been initialized.');
+
+        return experience;
+    },
+
+    /**
      * Calculates the experience required to go from one level to another.
      * @param startLevel The level we are starting from.
      * @param endLevel The level we are ending at.
      */
 
     levelsToExperience(startLevel: number, endLevel: number): number {
-        return this.LevelExp[endLevel] - this.LevelExp[startLevel];
+        return this.experienceForLevel(endLevel) - this.experienceForLevel(startLevel);
     },
 
     /**

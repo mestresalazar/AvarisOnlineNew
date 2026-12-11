@@ -17,6 +17,7 @@ import Loitering from './skill/impl/loitering';
 import Alchemy from './skill/impl/alchemy';
 
 import Formulas from '../../../../info/formulas';
+import calculateTotalLevel from './skill/total-level';
 
 import { Modules, Opcodes } from '@kaetram/common/network';
 import { ExperiencePacket, PointsPacket, SkillPacket } from '@kaetram/common/network/impl';
@@ -254,6 +255,10 @@ export default class Skills {
         for (let skill of skills) level += skill.level - 1;
 
         return level;
+    }
+
+    public getTotalLevel(): number {
+        return calculateTotalLevel(Object.values(this.skills));
     }
 
     /**

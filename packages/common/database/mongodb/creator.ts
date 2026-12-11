@@ -1,6 +1,7 @@
 import log from '@kaetram/common/util/log';
 import Utils from '@kaetram/common/util/utils';
 import config from '@kaetram/common/config';
+import SaveQueue from './save-queue';
 
 import type Player from '@kaetram/server/src/game/entity/character/player/player';
 import type { Collection, Db } from 'mongodb';
@@ -43,7 +44,6 @@ export interface PlayerInfo {
     lastAddress: string;
     lastGlobalChat: number;
     guild: string;
-    pet: string;
     resetToken?: ResetToken;
 }
 
@@ -54,6 +54,8 @@ export interface PlayerInfo {
  */
 
 export default class Creator {
+    private saveQueue = new SaveQueue();
+
     public constructor(private database: Db) {}
 
     /**
@@ -63,23 +65,32 @@ export default class Creator {
      * @param player The player character we are saving.
      */
 
-    public save(player: Player): void {
-        try {
-            log.debug(`Saving player information for ${player.username}.`);
+    public save(player: Player): Promise<void> {
+        return this.saveQueue.enqueue(player.username, () => this.savePlayer(player));
+    }
 
-            this.saveInfo(player);
-            this.saveEquipment(player);
-            this.saveInventory(player);
-            this.saveBank(player);
-            this.saveQuests(player);
-            this.saveAchievements(player);
-            this.saveSkills(player);
-            this.saveStatistics(player);
-            this.saveAbilities(player);
-        } catch (error: unknown) {
-            log.error(`Could not save data for ${player.username}.`);
-            log.error(error);
-        }
+    public waitForPendingSave(username: string): Promise<void> {
+        return this.saveQueue.waitFor(username);
+    }
+
+    private async savePlayer(player: Player): Promise<void> {
+        log.debug(`Saving player information for ${player.username}.`);
+
+        let results = await Promise.allSettled([
+            this.saveInfo(player),
+            this.saveEquipment(player),
+            this.saveInventory(player),
+            this.saveBank(player),
+            this.saveQuests(player),
+            this.saveAchievements(player),
+            this.saveSkills(player),
+            this.saveStatistics(player),
+            this.saveAbilities(player)
+        ]);
+
+        let failedSave = results.find((result) => result.status === 'rejected');
+
+        if (failedSave?.status === 'rejected') throw failedSave.reason;
     }
 
     /**
@@ -87,11 +98,16 @@ export default class Creator {
      * See `PlayerInfo` for more information.
      */
 
-    private saveInfo(player: Player): void {
+    private saveInfo(player: Player): Promise<void> {
         let collection = this.database.collection('player_info');
 
-        this.getPlayerWithHash(player, (playerInfo: PlayerInfo) => {
-            this.updateCollection(collection, player.username, playerInfo);
+        return new Promise((resolve, reject) => {
+            this.getPlayerWithHash(player, (playerInfo: PlayerInfo) => {
+                this.updateCollection(collection, player.username, playerInfo).then(
+                    resolve,
+                    reject
+                );
+            });
         });
     }
 
@@ -100,11 +116,11 @@ export default class Creator {
      * stores it into the database.
      */
 
-    private saveEquipment(player: Player): void {
+    private saveEquipment(player: Player): Promise<void> {
         let collection = this.database.collection('player_equipment');
 
         // Pass the serialized equipment as parameter.
-        this.updateCollection(collection, player.username, player.equipment.serialize());
+        return this.updateCollection(collection, player.username, player.equipment.serialize());
     }
 
     /**
@@ -112,10 +128,10 @@ export default class Creator {
      * stores it into the database.
      */
 
-    private saveInventory(player: Player): void {
+    private saveInventory(player: Player): Promise<void> {
         let collection = this.database.collection('player_inventory');
 
-        this.updateCollection(collection, player.username, player.inventory.serialize());
+        return this.updateCollection(collection, player.username, player.inventory.serialize());
     }
 
     /**
@@ -123,60 +139,60 @@ export default class Creator {
      * stores it into the database.
      */
 
-    private saveBank(player: Player): void {
+    private saveBank(player: Player): Promise<void> {
         let collection = this.database.collection('player_bank');
 
-        this.updateCollection(collection, player.username, player.bank.serialize());
+        return this.updateCollection(collection, player.username, player.bank.serialize());
     }
 
     /**
      * Serializes the quest data and stores it in the database.
      */
 
-    private saveQuests(player: Player): void {
+    private saveQuests(player: Player): Promise<void> {
         let collection = this.database.collection('player_quests');
 
-        this.updateCollection(collection, player.username, player.quests.serialize());
+        return this.updateCollection(collection, player.username, player.quests.serialize());
     }
 
     /**
      * Serializes the achievement data and stores it into the database.
      */
 
-    private saveAchievements(player: Player): void {
+    private saveAchievements(player: Player): Promise<void> {
         let collection = this.database.collection('player_achievements');
 
-        this.updateCollection(collection, player.username, player.achievements.serialize());
+        return this.updateCollection(collection, player.username, player.achievements.serialize());
     }
 
     /**
      * Serializes all the skills and stores the data into the database.
      */
 
-    private saveSkills(player: Player): void {
+    private saveSkills(player: Player): Promise<void> {
         let collection = this.database.collection('player_skills');
 
-        this.updateCollection(collection, player.username, player.skills.serialize());
+        return this.updateCollection(collection, player.username, player.skills.serialize());
     }
 
     /**
      * Serializes the player's statistics and stores it into the database.
      */
 
-    private saveStatistics(player: Player): void {
+    private saveStatistics(player: Player): Promise<void> {
         let collection = this.database.collection('player_statistics');
 
-        this.updateCollection(collection, player.username, player.statistics.serialize());
+        return this.updateCollection(collection, player.username, player.statistics.serialize());
     }
 
     /**
      * Serializes the player's abilities and stores them into the database.
      */
 
-    private saveAbilities(player: Player): void {
+    private saveAbilities(player: Player): Promise<void> {
         let collection = this.database.collection('player_abilities');
 
-        this.updateCollection(collection, player.username, player.abilities.serialize());
+        return this.updateCollection(collection, player.username, player.abilities.serialize());
     }
 
     /**
@@ -210,18 +226,25 @@ export default class Creator {
      * @param data The data that we are saving.
      */
 
-    private updateCollection<S>(collection: Collection, username: string, data: S) {
-        collection
+    private updateCollection<S>(
+        collection: Collection,
+        username: string,
+        data: S
+    ): Promise<void> {
+        return collection
             .updateOne({ username }, { $set: data }, { upsert: true })
             .then((result) => {
                 if (!result)
-                    log.error(`Unable to save ${collection.collectionName} for ${username}.`);
+                    throw new Error(
+                        `Unable to save ${collection.collectionName} for ${username}.`
+                    );
             })
             .catch((error) => {
                 log.error(
                     `An error occurred while saving ${collection.collectionName} for ${username}.`
                 );
                 log.error(error);
+                throw error;
             });
     }
 
@@ -301,7 +324,6 @@ export default class Creator {
             lastAddress: player.connection.address,
             lastGlobalChat: player.lastGlobalChat,
             guild: player.guild,
-            pet: player.pet ? player.pet.key : '',
             resetToken: undefined // Save token as undefined to prevent it from being saved.
         };
     }

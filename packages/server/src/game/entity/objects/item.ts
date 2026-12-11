@@ -267,7 +267,7 @@ export default class Item extends Entity {
         }
 
         // Default to using the total level for the requirement.
-        if (player.level < requirement) {
+        if (player.skills.getTotalLevel() < requirement) {
             player.notify(`item:TOTAL_LEVEL_REQUIREMENT;level=${requirement}`);
             return false;
         }

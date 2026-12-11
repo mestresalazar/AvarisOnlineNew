@@ -4,6 +4,8 @@
     "scripts": {
         "dev": "tsx watch --preserve-symlinks --clear-screen=false ./src/main.ts",
         "build": "tsc && tsx --preserve-symlinks ./build.ts",
+        "test:inventory": "node --loader tsx --test test/inventory-loading.test.ts",
+        "test:experience": "node --loader tsx --test test/experience.test.ts",
         "start": "node --enable-source-maps ./dist/main.js"
     },
     "dependencies": {

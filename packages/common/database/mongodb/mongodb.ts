@@ -92,15 +92,20 @@ export default class MongoDB {
     public login(player: Player): void {
         if (!this.hasDatabase()) return;
 
-        let cursor = this.database
-            .collection<PlayerInfo>('player_info')
-            .find({ username: player.username });
+        this.creator
+            .waitForPendingSave(player.username)
+            .then(() => {
+                let cursor = this.database
+                    .collection<PlayerInfo>('player_info')
+                    .find({ username: player.username });
 
-        log.info(`[LOGIN CHECK] username=${player.username}`);
-        cursor.toArray().then((playerInfo) => {
-            // Reject if we cannot find any data about the player.
-            if (playerInfo.length === 0) player.connection.reject('invalidlogin');
-            else {
+                log.info(`[LOGIN CHECK] username=${player.username}`);
+                return cursor.toArray();
+            })
+            .then((playerInfo) => {
+                // Reject if we cannot find any data about the player.
+                if (playerInfo.length === 0) return player.connection.reject('invalidlogin');
+
                 let [info] = playerInfo;
 
                 Utils.compare(player.password, info.password, (result: boolean) => {
@@ -113,8 +118,12 @@ export default class MongoDB {
                     // Login successful, load player data.
                     player.load(info);
                 });
-            }
-        });
+            })
+            .catch((error: unknown) => {
+                log.error(`Could not load player data for ${player.username}.`);
+                log.error(error);
+                player.connection.reject('error');
+            });
     }
 
     /**

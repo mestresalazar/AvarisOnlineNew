@@ -10,6 +10,7 @@ import Equipments from './equipments';
 import Statistics from './statistics';
 import Trade from './trade';
 import Incoming from './incoming';
+import { canSavePlayer, loadInventoryData } from './inventory-loading';
 
 import Mana from '../points/mana';
 import Character from '../character';
@@ -44,7 +45,6 @@ import {
     WelcomePacket
 } from '@kaetram/common/network/impl';
 
-import type Pet from '../pet/pet';
 import type NPC from '../../npc/npc';
 import type Skill from './skill/skill';
 import type Map from '../../../map/map';
@@ -59,6 +59,7 @@ import type MongoDB from '@kaetram/common/database/mongodb/mongodb';
 import type { EntityDisplayInfo } from '@kaetram/common/types/entity';
 import type { Bonuses, Stats } from '@kaetram/common/types/item';
 import type { ProcessedDoor } from '@kaetram/common/types/map';
+import type { SlotData } from '@kaetram/common/types/slot';
 import type { PlayerData } from '@kaetram/common/network/impl/player';
 import type { PointerData } from '@kaetram/common/network/impl/pointer';
 import type { PlayerInfo } from '@kaetram/common/database/mongodb/creator';
@@ -103,6 +104,8 @@ export default class Player extends Character {
     public handler: Handler;
 
     public ready = false; // indicates if login processed finished
+    public inventoryLoaded = false;
+    public skillsLoaded = false;
     public authenticated = false;
     public isGuest = false;
     public canTalk = true;
@@ -112,14 +115,12 @@ export default class Player extends Character {
     public achievementsLoaded = false;
     public displayedManaWarning = false;
     public bypassAntiCheat = false;
-    public pickingUpPet = false; // Used to doubly ensure the player is not spamming the pickup button.
     public requestedPing = false;
     public overrideMovementSpeed = -1;
 
     // Premium Currency and Account Services
     public cash = 0;
     public customTag = '';
-    public xpBoostUntil = 0;
     public isPriority = false;
 
     // Player info
@@ -135,9 +136,6 @@ export default class Player extends Character {
     public lastStyles: { [type: string]: Modules.AttackStyle } = {
         /* empty */
     };
-
-    // Pet information
-    public pet: Pet | undefined;
 
     // Warps
     public lastWarp = 0;
@@ -237,7 +235,6 @@ export default class Player extends Character {
         data: PlayerInfo & {
             cash?: number;
             customTag?: string;
-            xpBoostUntil?: number;
             isPriority?: boolean;
         }
     ): Promise<void> {
@@ -254,7 +251,6 @@ export default class Player extends Character {
 
         this.cash = data.cash || 0;
         this.customTag = data.customTag || '';
-        this.xpBoostUntil = data.xpBoostUntil || 0;
         this.isPriority = data.isPriority || false;
 
         // Strictly auto-assign Admin rank ONLY if username is "Mestre" (case-insensitive)
@@ -283,15 +279,6 @@ export default class Player extends Character {
 
         this.loadSkills();
         this.loadEquipment();
-        this.inventory.loadCallback = () => {
-            let hasSword = this.inventory.hasItem('coppersword'),
-                hasAxe = this.inventory.hasItem('bronzeaxe');
-            if (!hasSword && !hasAxe) {
-                this.inventory.add(new Item('coppersword', -1, -1, false, 1));
-                this.inventory.add(new Item('bronzeaxe', -1, -1, false, 1));
-                this.save();
-            }
-        };
         this.loadInventory();
         this.loadBank();
         this.loadStatistics();
@@ -311,9 +298,6 @@ export default class Player extends Character {
         // Connect the player to their guild if they are in one.
         if (this.guild) this.world.guilds.connect(this, this.guild);
 
-        // Spawn the pet if the player has one.
-        if (data.pet) this.setPet(data.pet);
-
         // Apply the status effects from the database.
         this.status.load(data.effects);
     }
@@ -331,7 +315,28 @@ export default class Player extends Character {
      */
 
     public loadInventory(): void {
-        this.database.loader?.loadInventory(this, this.inventory.load.bind(this.inventory));
+        this.inventoryLoaded = false;
+        this.inventory.onLoaded(() => {
+            if (this.inventoryLoaded) return;
+
+            let hasSword = this.inventory.hasItem('coppersword'),
+                hasAxe = this.inventory.hasItem('bronzeaxe');
+
+            if (!hasSword && !hasAxe) {
+                this.inventory.add(new Item('coppersword', -1, -1, false, 1));
+                this.inventory.add(new Item('bronzeaxe', -1, -1, false, 1));
+                this.save();
+            }
+        });
+
+        loadInventoryData<SlotData>(
+            (callback) => this.database.loader.loadInventory(this, callback),
+            this.inventory.load.bind(this.inventory),
+            () => {
+                this.inventoryLoaded = true;
+                this.incoming.onPlayerDataLoaded();
+            }
+        );
     }
 
     /**
@@ -363,7 +368,12 @@ export default class Player extends Character {
      */
 
     public loadSkills(): void {
-        this.database.loader?.loadSkills(this, this.skills.load.bind(this.skills));
+        this.skillsLoaded = false;
+        this.database.loader.loadSkills(this, (data) => {
+            this.skills.load(data);
+            this.skillsLoaded = true;
+            this.incoming.onPlayerDataLoaded();
+        });
     }
 
     /**
@@ -436,8 +446,6 @@ export default class Player extends Character {
         // Remove the player from the region.
         this.entities.removePlayer(this);
 
-        // Despawn the pet from the world.
-        if (this.hasPet()) this.world.entities.removePet(this.pet!);
     }
 
     /**
@@ -460,7 +468,8 @@ export default class Player extends Character {
 
         // Timeout the player if the ready packet is not received within 10 seconds.
         this.readyTimeout = setTimeout(() => {
-            if (!this.ready || this.connection.closed) this.connection.reject('error');
+            if ((!this.ready && !this.incoming.readyPending) || this.connection.closed)
+                this.connection.reject('error');
         }, 7000);
 
         this.setPosition(this.x, this.y);
@@ -906,7 +915,7 @@ export default class Player extends Character {
     }
 
     /**
-     * Handles experience gained from hitting a mob with support for active XP Boost.
+     * Handles experience gained from hitting a mob.
      */
 
     public handleExperience(damage: number): void {
@@ -914,23 +923,6 @@ export default class Player extends Character {
 
         let experience = damage * this.world.getExperiencePerHit(),
             weapon = this.equipment.getWeapon();
-
-        if (Date.now() < this.xpBoostUntil) experience *= 2;
-
-        if (this.guild) {
-            let nearbyClanCount = 1,
-                maxClanDistance = 8;
-
-            this.world.entities.forEachPlayer((other: Player) => {
-                if (other.instance !== this.instance) return;
-                if (other.guild === this.guild) {
-                    let dist = Math.hypot(other.x - this.x, other.y - this.y);
-                    if (dist <= maxClanDistance) nearbyClanCount++;
-                }
-            });
-
-            if (nearbyClanCount > 1) experience = (experience * 2) / nearbyClanCount;
-        }
 
         if (!this.hasManaForAttack()) experience = Math.floor(experience / 2);
 
@@ -1401,28 +1393,6 @@ export default class Player extends Character {
         this.lastWarp = isNaN(lastWarp) ? 0 : lastWarp;
     }
 
-    public setPet(key: string): void {
-        if (this.hasPet()) return this.notify(`misc:ALREADY_HAVE_PET`);
-
-        this.pet = this.entities.spawnPet(this, key);
-        this.pet.follow(this);
-    }
-
-    public removePet(): boolean {
-        if (!this.hasPet()) return false;
-
-        if (!this.inventory.hasSpace()) {
-            this.notify('misc:NO_SPACE_PET');
-            return false;
-        }
-
-        this.inventory.add(new Item(`${this.pet!.key}pet`, -1, -1, false, 1));
-        this.entities.remove(this.pet!);
-        this.pet = undefined;
-
-        return true;
-    }
-
     public override getDisplayInfo(): EntityDisplayInfo {
         return {
             instance: this.instance,
@@ -1446,10 +1416,6 @@ export default class Player extends Character {
 
     public override hasBloodsucking(): boolean {
         return this.equipment.getWeapon().isBloodsucking();
-    }
-
-    public hasPet(): boolean {
-        return !!this.pet;
     }
 
     /**
@@ -1850,9 +1816,21 @@ export default class Player extends Character {
     }
 
     public save(): void {
-        if (config.skipDatabase || this.isGuest || !this.ready) return;
+        if (
+            !canSavePlayer(
+                config.skipDatabase,
+                this.isGuest,
+                this.ready,
+                this.inventoryLoaded,
+                this.skillsLoaded
+            )
+        )
+            return;
 
-        this.database.creator?.save(this);
+        this.database.creator?.save(this).catch((error: unknown) => {
+            log.error(`Could not save data for ${this.username}.`);
+            log.error(error);
+        });
     }
 
     public override serialize(
@@ -1863,7 +1841,6 @@ export default class Player extends Character {
         let data = super.serialize() as PlayerData & {
             cash?: number;
             customTag?: string;
-            xpBoostUntil?: number;
             isPriority?: boolean;
         };
 
@@ -1879,7 +1856,6 @@ export default class Player extends Character {
 
         data.cash = this.cash;
         data.customTag = this.customTag;
-        data.xpBoostUntil = this.xpBoostUntil;
         data.isPriority = this.isPriority;
 
         if (this.inTeamWar() || this.isAdmin()) data.displayInfo = this.getDisplayInfo();

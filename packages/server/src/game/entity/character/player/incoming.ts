@@ -1,4 +1,5 @@
 import Commands from '../../../../controllers/commands';
+import { canProcessPacket } from './inventory-loading';
 
 import sanitizer from 'sanitizer';
 import config from '@kaetram/common/config';
@@ -34,10 +35,16 @@ import type {
     EnchantPacket,
     GuildPacket,
     CraftingPacket,
-    PetPacket,
     LootBagPacket
 } from '@kaetram/common/types/messages/incoming';
 import type { QuestPacketData } from '@kaetram/common/network/impl/quest';
+
+const packetsAllowedWhileInventoryLoads = [
+    Packets.Handshake,
+    Packets.Login,
+    Packets.Ready,
+    Packets.Network
+];
 
 export default class Incoming {
     private world: World;
@@ -47,6 +54,7 @@ export default class Incoming {
     private commands: Commands;
 
     private completedHandshake = false;
+    private pendingReady?: ReadyPacket;
 
     public constructor(private player: Player) {
         this.connection = player.connection;
@@ -64,6 +72,15 @@ export default class Incoming {
             }
 
             player.connection.refreshTimeout();
+
+            if (
+                !canProcessPacket(
+                    packet,
+                    this.player.inventoryLoaded && this.player.skillsLoaded,
+                    packetsAllowedWhileInventoryLoads
+                )
+            )
+                return;
 
             // Prevent server from crashing due to a packet malfunction.
             try {
@@ -143,14 +160,31 @@ export default class Incoming {
                     case Packets.LootBag: {
                         return this.handleLootBag(message);
                     }
-                    case Packets.Pet: {
-                        return this.handlePet(message);
-                    }
                 }
             } catch (error) {
                 log.error(error);
             }
         });
+    }
+
+    public get readyPending(): boolean {
+        return !!this.pendingReady;
+    }
+
+    public onPlayerDataLoaded(): void {
+        if (
+            !this.pendingReady ||
+            !this.player.inventoryLoaded ||
+            !this.player.skillsLoaded
+        )
+            return;
+
+        let pendingReady = this.pendingReady;
+        this.pendingReady = undefined;
+
+        if (this.connection.closed) return;
+
+        this.handleReady(pendingReady);
     }
 
     /**
@@ -246,6 +280,11 @@ export default class Incoming {
     }
 
     private handleReady(data: ReadyPacket): void {
+        if (!this.player.inventoryLoaded || !this.player.skillsLoaded) {
+            this.pendingReady = data;
+            return;
+        }
+
         let { regionsLoaded, userAgent } = data;
 
         this.player.handleUserAgent(userAgent, regionsLoaded);
@@ -389,10 +428,6 @@ export default class Incoming {
                 entity = this.entities.get(targetInstance!) as Character;
 
                 if (!entity) return;
-
-                // Pet movement is only handled by the owner.
-                if (entity.isPet() && entity.owner?.instance === this.player.instance)
-                    return entity.setPosition(requestX!, requestY!);
 
                 // Skip players or invalid entities.
                 if (!entity?.isMob() || entity.isStunned() || entity.isDead()) return;
@@ -827,22 +862,4 @@ export default class Incoming {
         }
     }
 
-    /**
-     * Handles the pet packet actions received from the client. This can include picking up the
-     * pet. Further actions will be added in the future as needed.
-     * @param data Contains the opcode for the action.
-     */
-
-    private handlePet(data: PetPacket): void {
-        switch (data.opcode) {
-            case Opcodes.Pet.Pickup: {
-                if (this.player.pickingUpPet || !this.player.hasPet()) return;
-
-                this.player.pickingUpPet = true;
-                this.player.pickingUpPet = !this.player.removePet();
-
-                return;
-            }
-        }
-    }
 }
